@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mystic Biot Spell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --dark-magic: #0a0118; --wizard-purple: #3c096c; --toxic-green: #39ff14; --mystic-violet: #7b2cbf; }
+        * { box-sizing: border-box; touch-action: manipulation; }
+        body { font-family: 'Kanit', sans-serif; background-color: var(--dark-magic); background-image: radial-gradient(circle, #240046 0%, #0a0118 100%); margin: 0; min-height: 100vh; display: flex; justify-content: center; color: #e0aaff; overflow-x: hidden; }
+        .container { width: 100%; max-width: 480px; padding: 15px; position: relative; }
+        h1 { font-family: 'Cinzel', serif; color: var(--toxic-green); text-shadow: 0 0 15px var(--toxic-green); margin: 10px 0; text-align: center; line-height: 1.2;}
+        #sound-toggle { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--mystic-violet); color: #fff; font-size: 1.2rem; padding: 8px 12px; border-radius: 50%; cursor: pointer; z-index: 100; transition: 0.2s;}
+        .btn-spell { background: linear-gradient(45deg, #240046, #7b2cbf); color: var(--toxic-green); border: 2px solid var(--toxic-green); padding: 15px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; text-transform: uppercase; width: 100%; box-shadow: 0 0 15px rgba(57, 255, 20, 0.4); transition: 0.2s; margin-top: 10px; }
+        .btn-spell:active { transform: scale(0.95); }
+        .screen { display: none; animation: fadeIn 0.5s ease; } .active { display: block; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+        .card-login { text-align: center; margin-top: 5vh; padding: 30px; background: rgba(0,0,0,0.5); border-radius: 30px; border: 1px solid var(--mystic-violet); }
+        input[type="text"] { width: 100%; padding: 12px; border: 2px solid var(--mystic-violet); border-radius: 12px; background: #10002b; color: var(--toxic-green); font-size: 1rem; text-align: center; margin-bottom: 15px; outline: none; font-family: 'Kanit', sans-serif; }
+        input::placeholder { color: #7b2cbf; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .cell { background: #240046; aspect-ratio: 1/1.6; border-radius: 8px; border: 1px solid var(--mystic-violet); display: flex; flex-direction: column; padding: 4px; font-size: 10px; text-align: center; transition: 0.2s; position: relative; cursor: pointer; }
+        .cell.marked { background: var(--mystic-violet); border-color: var(--toxic-green); box-shadow: inset 0 0 10px var(--toxic-green); color: var(--toxic-green); transform: scale(0.98); }
+        .q-text { height: 75%; display: flex; align-items: center; justify-content: center; line-height: 1.1; font-weight: 300; pointer-events: none; overflow: hidden; word-break: break-word; }
+        .f-input { width: 100%; border: none; border-bottom: 1px dashed rgba(255,255,255,0.3); font-size: 10px; text-align: center; background: transparent; color: #fff; outline: none; padding-bottom: 2px;}
+        #win-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, #240046, #000); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 200; text-align: center; padding: 20px;}
+        .rules-text { text-align: left; color: #e0aaff; font-size: 0.95rem; margin-bottom: 25px; line-height: 1.5; }
+        .rules-en { color: #8a6aab; font-size: 0.8rem; display: block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<audio id="bgm" src="https://cdn.pixabay.com/download/audio/2022/02/10/audio_fc48af67b2.mp3" loop></audio>
+<audio id="snd-witch" src="https://assets.mixkit.co/active_storage/sfx/2237/2237-preview.mp3"></audio>
+<audio id="snd-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+
+<div class="container">
+    <button id="sound-toggle" onclick="toggleSound()">🔊</button>
+
+    <div id="screen-login" class="screen active">
+        <div class="card-login">
+            <span style="font-size: 4rem;">🔮</span>
+            <h1>Mystic Biot Spell</h1>
+            <p style="color: #c8b6ff; margin-bottom: 15px;">เหล่าจอมเวทย์โปรดระบุตัวตน...</p>
+            <input type="text" id="input-name" placeholder="ระบุชื่อที่นี่..." autocomplete="off">
+            <input type="text" id="input-major" placeholder="ระบุสาขาวิชาที่นี่..." autocomplete="off">
+            <button class="btn-spell" onclick="showRules()">CAST SPELL</button>
+        </div>
+    </div>
+
+    <div id="screen-rules" class="screen">
+        <div class="card-login">
+            <h2 style="color: var(--toxic-green); font-family: 'Cinzel', serif; font-size: 1.5rem; margin-top: 0;">📜 Rules of Magic</h2>
+            <div class="rules-text">
+                1. หาเพื่อนที่มีลักษณะตรงกับช่องกระดาน<br>
+                <span class="rules-en">(Find someone who matches the description)</span>
+                2. พิมพ์ชื่อเพื่อนลงในช่องนั้นให้ถูกต้อง<br>
+                <span class="rules-en">(Type their name in the box)</span>
+                3. สะสมให้ครบ 5 ช่องติดกัน (แนวตั้ง, แนวนอน หรือแนวทแยง) เพื่อชนะ!<br>
+                <span class="rules-en">(Complete 5 in a row to win!)</span>
+            </div>
+            <button class="btn-spell" onclick="startGame()">ENTER THE GRID</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <h1 style="font-size: 1.2rem; margin-bottom: 10px;">Mystic Biot Spell</h1>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--toxic-green); font-size: 0.8rem;">
+            <span id="display-info"></span>
+            <span>BINGO = WIN</span>
+        </div>
+        <div class="grid" id="bingo-grid"></div>
+    </div>
+</div>
+
+<div id="win-overlay">
+    <h1 style="color: var(--toxic-green); font-size: 2.2rem; margin-bottom: 5px;">SPELL COMPLETE!</h1>
+    <h2 id="winner-name" style="color: #fff; font-size: 1.5rem; margin: 10px 0;"></h2>
+    <p style="color: #e0aaff; line-height: 1.8; font-size: 1.1rem;">
+        ดีใจที่ได้รู้จักชาว KU86 AI47 ทุกคน<br>
+        เจอเพื่อนถูกจริตก็อย่าลืมขอ IG เพื่อนน๊าาาาา<br>
+        <span style="color: var(--toxic-green); font-weight: 600;">จากพี่ฐาน BIOT AI46 🧬</span>
+    </p>
+    <button class="btn-spell" style="width: 250px; margin-top: 20px;" onclick="location.reload()">CAST SPELL AGAIN</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyABHw7Fb53ilnGz-z_uWc4OCwmNokKXyTE",
+        authDomain: "mystic-biot-spell.firebaseapp.com",
+        databaseURL: "https://mystic-biot-spell-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "mystic-biot-spell",
+        appId: "1:1019681078137:web:cc7ede590fde39bad64da8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // แก้ไขฟังก์ชันส่งข้อมูลตามที่ขอ เพื่อให้ส่งคำถามไปด้วย
+    window.reportBingo = function(name, major, boardData) {
+        const questionData = Array.from(document.querySelectorAll('.cell')).map(c => {
+            const qText = c.querySelector('.q-text');
+            return qText ? qText.innerText : "🧪";
+        });
+
+        push(ref(db, 'winners'), {
+            name: name,
+            major: major,
+            board: boardData,       // เก็บชื่อเพื่อน
+            questions: questionData, // เก็บคำถามที่สุ่มได้บนหน้าจอของน้องคนนั้น
+            timestamp: new Date().toLocaleString('th-TH')
+        });
+    }
+</script>
+
+<script>
+    let wizardName = "";
+    let wizardMajor = "";
+    let bgmPlayed = false;
+    let isMuted = false;
+
+    // รายการคำถาม 50 ข้อใหม่
+    const questions = [
+        "คนภาคกลาง", "คนภาคเหนือ", "คนภาคใต้", "คนภาคอีสาน", "คนกรุงเทพฯ", 
+        "สายคาเฟ่", "ติ่ง K-POP", "ชอบกินชาบู", "เล่น RoV/Valo", "ติดกาแฟ", 
+        "สายมูเตลู", "เลี้ยงแมว", "เลี้ยงหมา", "นอนดึกมาก", "ตื่นเช้ามาก", 
+        "ชอบหนังผี", "เด็กหอ", "เด็กตจว.", "ชอบช้อปปิ้ง", "ไม่กินเผ็ด", 
+        "เกิดเดือนเดียวกัน", "เล่นดนตรีเป็น", "ชอบทะเล", "ร้องเพลงเก่ง", "โสดสนิท", 
+        "มีรอยสัก/เจาะ", "ลูกคนเดียว", "ชอบเรียนชีวะ", "ชอบอนิเมะ", "จัดฟัน", 
+        "สายปาร์ตี้", "ใส่แว่นตา", "ชอบออกกำลังกาย", "ชอบเที่ยวภูเขา", "ทำอาหารเก่ง", 
+        "ชอบอ่านการ์ตูน", "สายบุญ/เข้าวัด", "ใช้ iPhone", "ใช้ Android", "เต้นเก่ง", 
+        "ชอบดูซีรีส์วาย", "เคยไปต่างประเทศ", "ขับรถเป็น", "ชอบของหวาน", "นักกิจกรรม", 
+        "พูดได้มากกว่า 2 ภาษา", "ชอบวิชาคำนวณ", "สะสมของเล่น", "สายถ่ายรูป", "ชอบสีม่วง"
+    ];
+
+    const initAudio = () => {
+        if (!bgmPlayed && !isMuted) {
+            const bgm = document.getElementById('bgm');
+            bgm.volume = 0.15;
+            bgm.play().catch(()=>{});
+            bgmPlayed = true;
+            document.removeEventListener('click', initAudio);
+            document.removeEventListener('touchstart', initAudio);
+        }
+    };
+    document.addEventListener('click', initAudio);
+    document.addEventListener('touchstart', initAudio);
+
+    window.toggleSound = function() {
+        isMuted = !isMuted;
+        document.getElementById('sound-toggle').innerText = isMuted ? "🔇" : "🔊";
+        const audios = document.querySelectorAll('audio');
+        audios.forEach(audio => audio.muted = isMuted);
+    }
+
+    window.showRules = function() {
+        wizardName = document.getElementById('input-name').value.trim();
+        wizardMajor = document.getElementById('input-major').value.trim();
+        if(!wizardName || !wizardMajor) return alert("กรุณาระบุชื่อและสาขาวิชา!");
+        
+        if(!isMuted) {
+            document.getElementById('snd-witch').play().catch(()=>{});
+        }
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-rules').classList.add('active');
+    }
+
+    window.startGame = function() {
+        document.getElementById('screen-rules').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+        document.getElementById('display-info').innerText = `Wizard: ${wizardName}`;
+        createGrid();
+    }
+
+    function createGrid() {
+        const grid = document.getElementById('bingo-grid');
+        grid.innerHTML = "";
+        // สุ่มคำถาม 24 ข้อจาก 50 ข้อ
+        const shuffle = [...questions].sort(() => 0.5 - Math.random()).slice(0, 24);
+        
+        let qIndex = 0;
+        for(let i=0; i<25; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            
+            if(i === 12) { // ช่องกลาง FREE
+                cell.classList.add('marked');
+                cell.style.background = "#10002b";
+                cell.innerHTML = `<div class="q-text" style="font-size:1.5rem">🧪</div><div style="font-size:8px;">FREE</div>`;
+            } else {
+                cell.innerHTML = `<div class="q-text">${shuffle[qIndex]}</div><input type="text" class="f-input" placeholder="Name" onclick="event.stopPropagation()">`;
+                cell.onclick = function() {
+                    const input = this.querySelector('input');
+                    if(input && input.value.trim() !== "") {
+                        if(!isMuted) document.getElementById('snd-click').play().catch(()=>{});
+                        this.classList.toggle('marked');
+                        checkBingo();
+                    } else { alert("ใส่ชื่อเพื่อนก่อนร่ายเวทย์!"); }
+                };
+                qIndex++;
+            }
+            grid.appendChild(cell);
+        }
+    }
+
+    function checkBingo() {
+        const cells = document.querySelectorAll('.cell');
+        const s = Array.from(cells).map(c => c.classList.contains('marked'));
+        let win = false;
+        
+        // แนวนอน
+        for(let i=0; i<25; i+=5) if(s[i] && s[i+1] && s[i+2] && s[i+3] && s[i+4]) win = true;
+        // แนวตั้ง
+        for(let i=0; i<5; i++) if(s[i] && s[i+5] && s[i+10] && s[i+15] && s[i+20]) win = true;
+        // แนวทแยง
+        if(s[0] && s[6] && s[12] && s[18] && s[24]) win = true;
+        if(s[4] && s[8] && s[12] && s[16] && s[20]) win = true;
+
+        if(win) {
+            // ดึงข้อมูลคำตอบเพื่อส่งเข้า Firebase
+            const boardData = Array.from(document.querySelectorAll('.cell')).map(c => {
+                const inp = c.querySelector('input');
+                return inp ? inp.value : "FREE";
+            });
+            window.reportBingo(wizardName, wizardMajor, boardData);
+            
+            document.getElementById('winner-name').innerText = `จอมเวทย์ ${wizardName}`;
+            document.getElementById('win-overlay').style.display = 'flex';
+        }
+    }
+</script>
+</body>
+</html>
